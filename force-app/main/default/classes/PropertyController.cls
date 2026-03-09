@@ -3,6 +3,17 @@ public with sharing class PropertyController {
     private static final Integer DEFAULT_PAGE_SIZE = 9;
 
     /**
+     * Check if the running user has a custom permission (for PSL/feature gating).
+     * Use this or FeatureManagement.checkPermission() to gate logic by tier.
+     * @param permissionApiName API name of the custom permission (e.g. ManageProperties, ViewPropertyMap)
+     * @return true if the user has the permission via a permission set (e.g. PSL-assigned)
+     */
+    @AuraEnabled(cacheable=true scope='global')
+    public static Boolean hasPermission(String permissionApiName) {
+        return FeatureManagement.checkPermission(permissionApiName);
+    }
+
+    /**
      * Endpoint that retrieves a paged and filtered list of properties
      * @param searchKey String used for searching on property title, city and tags
      * @param maxPrice Maximum price

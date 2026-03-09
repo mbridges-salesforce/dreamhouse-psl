@@ -9,6 +9,63 @@
 
 Dreamhouse is a sample application that demonstrates the unique value proposition of the Salesforce platform for building Employee Productivity and Customer Engagement apps.
 
+This repository also serves as a **reference implementation for Second-Generation Managed Packages (2GP) with Permission Set Licenses (PSLs) and Custom Permissions**, so partners can see how to build, guard, and provision modular features using recommended architectural patterns.
+
+---
+
+## 2GP + PSL Reference (Feature Tiers)
+
+The app is structured as a **Managed 2GP** with a **linked namespace** and three feature tiers driven by **Permission Set Licenses (PSLs)** and **Custom Permissions**.
+
+### Package structure
+
+- **Namespace:** `dreamhousepsl`
+- **Package:** `DreamhouseLWC` (single package directory under `force-app`)
+- **Scratch org:** Enable `PartnerLicensingPlatform` in `config/project-scratch-def.json` for PSL support
+
+### Feature tiers
+
+| Tier | PSL | Permission set | What's included |
+|------|-----|----------------|-----------------|
+| **Starter** | Starter | Dreamhouse_Starter | View Properties (list, Property Explorer, Property Finder). Read-only. |
+| **Premium** | Premium | Dreamhouse_Premium | Everything in Starter + **Property Map** component (custom permission: ViewPropertyMap). |
+| **Manage Properties** | Manage Properties | Dreamhouse_Manage | View Brokers, edit Properties and Brokers, run **Create Property** flow (custom permission: ManageProperties). |
+
+- **Custom permissions:** `ViewProperties`, `ViewPropertyMap`, `ManageProperties` (see `force-app/main/default/customPermissions/`).
+- **Guarding:** Property Map LWC and Create Property flow are gated by custom permissions; Apex uses `FeatureManagement.checkPermission()` (see `PropertyController.hasPermission()`).
+
+### Unlocking features in a scratch org (partner-provisioning CLI)
+
+To unlock the app's PSL-based features in a scratch org (e.g. for development or CI), use the **`sf force partner-provisioning`** CLI (or your org's equivalent) to assign the PSL and the matching permission set to the user.
+
+1. **Create and deploy** the scratch org (see [Installing Dreamhouse using a Scratch Org](#installing-dreamhouse-using-a-scratch-org)).
+2. **Assign PSL + permission set** for the tier you want (replace `dreamhouse` with your scratch org alias if different):
+
+   **Starter (view Properties only):**
+   ```bash
+   sf force partner-provisioning assign --org dreamhouse --psl starter --permission-set Dreamhouse_Starter
+   ```
+
+   **Premium (add Property Map):**
+   ```bash
+   sf force partner-provisioning assign --org dreamhouse --psl premium --permission-set Dreamhouse_Premium
+   ```
+
+   **Manage Properties (Brokers, edit, Create Property flow):**
+   ```bash
+   sf force partner-provisioning assign --org dreamhouse --psl manageProperties --permission-set Dreamhouse_Manage
+   ```
+
+3. Re-login or refresh the org, then use the Dreamhouse app; the UI and flows will reflect the assigned tier (e.g. Property Map and Create Property flow only when the right PSL/permission set is assigned).
+
+If your CLI uses different subcommands or flags, adapt the above (e.g. `--license` instead of `--psl`, or a single command that assigns both PSL and permission set). The important part is that the user receives both the **Permission Set License** and the **permission set** (e.g. `Dreamhouse_Starter`, `Dreamhouse_Premium`, or `Dreamhouse_Manage`) so that custom permissions and object/tab/flow access line up with the tier.
+
+### CI/CD and PSLs
+
+A base CI script is in `scripts/ci.sh`. It creates a scratch org, deploys source, and optionally runs tests. Integrate your **partner-provisioning** step after deploy so that the scratch org user has the desired PSL and permission set before running tests or building a package version. See the script comments and the table above for which PSL and permission set to assign per tier.
+
+---
+
 <div>
     <img src="https://res.cloudinary.com/hy4kyit2a/f_auto,fl_lossy,q_70,w_50/learn/projects/quick-start-dreamhouse-sample-app/17d9a9454cb84973b3adfe25e9f12b01_badge.png" align="left" alt="Trailhead Badge"/>
     Learn more about this app by completing the <a href="https://trailhead.salesforce.com/en/content/learn/projects/quick-start-dreamhouse-sample-app">Quick Start: Explore the Dreamhouse Sample App</a> Trailhead project or by watching this <a href="https://www.youtube.com/watch?v=UvUDi8acq2w&list=PLgIMQe2PKPSJcuCwM61dEc4jFG_jHqV2t&index=4">short presentation video</a>.
@@ -66,7 +123,7 @@ Dreamhouse is a sample application that demonstrates the unique value propositio
     sf project deploy start
     ```
 
-1. Assign the **dreamhouse** permission set to the default user:
+1. Assign the **dreamhouse** permission set to the default user (full access, no PSL), or use the [partner-provisioning CLI](#unlocking-features-in-a-scratch-org-partner-provisioning-cli) to assign PSL-based tiers (Starter, Premium, Manage Properties):
 
     ```
     sf org assign permset -n dreamhouse

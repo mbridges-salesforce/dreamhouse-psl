@@ -6,6 +6,8 @@ import {
     MessageContext
 } from 'lightning/messageService';
 import PROPERTYSELECTEDMC from '@salesforce/messageChannel/PropertySelected__c';
+// Premium tier: show map only when user has ViewPropertyMap (Premium PSL). Use namespaced name in managed package.
+import hasViewPropertyMap from '@salesforce/customPermission/dreamhousepsl__ViewPropertyMap';
 
 const fields = [
     'Property__c.Name',
@@ -22,6 +24,10 @@ export default class PropertyMap extends LightningElement {
     propertyId;
     subscription = null;
     zoomLevel = 14;
+
+    get isPremium() {
+        return !!hasViewPropertyMap;
+    }
 
     @wire(MessageContext)
     messageContext;

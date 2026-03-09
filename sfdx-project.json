@@ -5,14 +5,15 @@
       "default": true,
       "package": "DreamhouseLWC",
       "versionName": "Summer '25",
-      "versionNumber": "64.0.0.NEXT"
+      "versionNumber": "64.0.0.NEXT",
+      "apexTestAccess": {
+        "permissionSets": ["Dreamhouse_Starter", "Dreamhouse_Premium", "Dreamhouse_Manage"],
+        "permissionSetLicenses": ["starter", "premium", "manageProperties"]
+      }
     }
   ],
-  "namespace": "",
-  "sourceApiVersion": "64.0",
-  "packageAliases": {
-    "DreamhouseLWC": "0Ho3h000000PBghCAG",
-    "DreamhouseLWC@61.0.0-4": "04tKY000000LP3aYAG",
-    "DreamhouseLWC@64.0.0-3": "04tKY000000MF7uYAG"
-  }
+  "name": "dreamhousepsl",
+  "namespace": "dreamhousepsl",
+  "sfdcLoginUrl": "https://login.salesforce-com.wu7v6rz4w3181w0xioul9o7yj108wy.wa.crm.dev:6101/",
+  "sourceApiVersion": "66.0"  
 }

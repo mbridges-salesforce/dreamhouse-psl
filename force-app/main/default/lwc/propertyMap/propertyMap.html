@@ -1,5 +1,6 @@
 <template>
-    <lightning-card title={address} icon-name="custom:custom106">
+    <template lwc:if={isPremium}>
+        <lightning-card title={address} icon-name="custom:custom106">
         <template lwc:if={markers}>
             <lightning-map
                 map-markers={markers}
@@ -18,4 +19,8 @@
             ></c-error-panel>
         </template>
     </lightning-card>
+    </template>
+    <template lwc:else>
+        <p class="slds-p-around_medium">Property Map is a Premium feature. Upgrade to Premium to view the map.</p>
+    </template>
 </template>
