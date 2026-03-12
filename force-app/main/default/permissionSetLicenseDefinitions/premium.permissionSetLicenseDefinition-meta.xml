@@ -8,5 +8,4 @@
     </customPermissions>
     <isSupplementLicense>false</isSupplementLicense>
     <label>Premium</label>
-    <licenseExpirationPolicy>BlockNamespaceAccess</licenseExpirationPolicy>
 </PermissionSetLicenseDefinition>

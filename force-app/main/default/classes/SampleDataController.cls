@@ -32,12 +32,67 @@ public with sharing class SampleDataController {
             WHERE Name = 'sample_data_properties'
         ];
         String propertiesJSON = propertiesResource.body.toString();
-        List<Property__c> properties = (List<Property__c>) JSON.deserialize(
-            propertiesJSON,
-            List<Property__c>.class
-        );
+        List<Property__c> properties = parsePropertiesJson(propertiesJSON);
         randomizeDateListed(properties);
         insert properties;
+    }
+
+    /**
+     * Parse properties JSON into SObject list. Uses parser to avoid namespace-sensitive
+     * typed deserialization issues in managed packages (e.g. Status__c token errors).
+     */
+    private static List<Property__c> parsePropertiesJson(String jsonStr) {
+        List<Property__c> properties = new List<Property__c>();
+        Map<Decimal, Id> brokerIdByBrokerId = new Map<Decimal, Id>();
+        for (Broker__c b : [SELECT Id, Broker_Id__c FROM Broker__c]) {
+            brokerIdByBrokerId.put(b.Broker_Id__c, b.Id);
+        }
+        JSONParser parser = JSON.createParser(jsonStr);
+        while (parser.nextToken() != null) {
+            if (parser.getCurrentToken() == JSONToken.START_OBJECT) {
+                Property__c prop = new Property__c();
+                while (parser.nextToken() != JSONToken.END_OBJECT) {
+                    String fieldName = parser.getText();
+                    parser.nextToken();
+                    if (fieldName == 'Broker__r') {
+                        if (parser.getCurrentToken() == JSONToken.START_OBJECT) {
+                            parser.nextToken(); // field name
+                            parser.nextToken(); // value
+                            Decimal refId = parser.getDecimalValue();
+                            prop.put('Broker__c', brokerIdByBrokerId.get(refId));
+                            parser.nextToken(); // END_OBJECT
+                        }
+                    } else {
+                        Object val = getJsonTokenValue(parser);
+                        if (val != null) {
+                            prop.put(fieldName, val);
+                        }
+                    }
+                }
+                properties.add(prop);
+            }
+        }
+        return properties;
+    }
+
+    private static Object getJsonTokenValue(JSONParser parser) {
+        JSONToken t = parser.getCurrentToken();
+        if (t == JSONToken.VALUE_NULL) {
+            return null;
+        }
+        if (t == JSONToken.VALUE_NUMBER_INT) {
+            return parser.getIntegerValue();
+        }
+        if (t == JSONToken.VALUE_NUMBER_FLOAT) {
+            return parser.getDecimalValue();
+        }
+        if (t == JSONToken.VALUE_STRING) {
+            return parser.getText();
+        }
+        if (t == JSONToken.VALUE_TRUE || t == JSONToken.VALUE_FALSE) {
+            return parser.getBooleanValue();
+        }
+        return null;
     }
 
     private static void insertContacts() {

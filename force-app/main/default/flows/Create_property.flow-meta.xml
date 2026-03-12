@@ -57,10 +57,10 @@
         </defaultConnector>
         <defaultConnectorLabel>No Access</defaultConnectorLabel>
         <rules>
-            <name>Has_Manage_Properties</name>
+            <name>Manage_Properties_Access_Rule</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>has_manage_properties</leftValueReference>
+                <leftValueReference>user_has_manage_properties</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
@@ -128,9 +128,9 @@
     >This flow helps agents creating new properties in just a few clicks. It calculates the geocoded address calling out to a 3rd party service.</description>
     <formulas>
         <description>Whether running user has Manage Properties custom permission (Manage Properties PSL)</description>
-        <name>has_manage_properties</name>
+        <name>user_has_manage_properties</name>
         <dataType>Boolean</dataType>
-        <expression>$Permission.dreamhousepsl__ManageProperties</expression>
+        <expression>$Permission.dreamhousePSL__ManageProperties</expression>
     </formulas>
     <formulas>
         <description

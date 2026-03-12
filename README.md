@@ -25,44 +25,59 @@ The app is structured as a **Managed 2GP** with a **linked namespace** and three
 
 ### Feature tiers
 
-| Tier | PSL | Permission set | What's included |
-|------|-----|----------------|-----------------|
-| **Starter** | Starter | Dreamhouse_Starter | View Properties (list, Property Explorer, Property Finder). Read-only. |
-| **Premium** | Premium | Dreamhouse_Premium | Everything in Starter + **Property Map** component (custom permission: ViewPropertyMap). |
-| **Manage Properties** | Manage Properties | Dreamhouse_Manage | View Brokers, edit Properties and Brokers, run **Create Property** flow (custom permission: ManageProperties). |
+| Tier | PSL | What's included |
+|------|-----|-----------------|
+| **Starter** | Starter | View Properties (list, Property Explorer, Property Finder). Read-only. Custom permission: `ViewProperties`. |
+| **Premium** | Premium | Everything in Starter + **Property Map** component. Custom permission: `ViewPropertyMap`. |
+| **Manage Properties** | Manage Properties | View Brokers, edit Properties and Brokers, run **Create Property** flow. Custom permission: `ManageProperties`. |
 
-- **Custom permissions:** `ViewProperties`, `ViewPropertyMap`, `ManageProperties` (see `force-app/main/default/customPermissions/`).
-- **Guarding:** Property Map LWC and Create Property flow are gated by custom permissions; Apex uses `FeatureManagement.checkPermission()` (see `PropertyController.hasPermission()`).
+The PSL definitions grant the custom permissions; on install/assign, the user gets those permissions (no separate permission sets). **Custom permissions:** `ViewProperties`, `ViewPropertyMap`, `ManageProperties` (see `force-app/main/default/customPermissions/`).
+
+### Gated features and where to find the gating
+
+Each tier is enforced in code and metadata so that UI and logic only run when the user has the right PSL (and thus the corresponding custom permission). Use this as a reference when implementing your own PSL-based gating.
+
+| Gated feature | What’s gated | Where to look in the code |
+|---------------|--------------|----------------------------|
+| **Property list / Explorer / Finder** | Paged property list and pictures (API) | **Apex:** `force-app/main/default/classes/PropertyController.cls` — `getPagedPropertyList()` and `getPictures()` return empty/null unless the user has the `ViewProperties` custom permission. Uses `FeatureManagement.checkPermission('dreamhousepsl__ViewProperties')`. |
+| **Property Map (Premium)** | Visibility of the map component | **LWC:** `force-app/main/default/lwc/propertyMap/propertyMap.js` — imports `@salesforce/customPermission/dreamhousepsl__ViewPropertyMap`. The getter `isPremium` is true only when the user has that permission. `propertyMap.html` uses `lwc:if={isPremium}` to show the map or the “Premium feature” message. |
+| **Create Property flow** | Whether the flow runs or shows “No Access” | **Flow:** `force-app/main/default/flows/Create_property.flow-meta.xml` — first element is the **Check_Manage_Properties** decision. The formula `user_has_manage_properties` is `$Permission.dreamhousepsl__ManageProperties`. If false, the flow goes to the **no_access** screen; if true, it continues to the **new_property** screen. |
+
+**Patterns used:**
+
+- **Apex:** `FeatureManagement.checkPermission(customPermissionApiName)` (or `FeatureManagement.checkPackageBooleanValue()` for package-level feature flags). See `PropertyController.hasPermission()` and the gates at the start of `getPagedPropertyList()` and `getPictures()`.
+- **LWC:** `@salesforce/customPermission/namespace__PermissionName` to get a static boolean; use it in a getter and `lwc:if` in the template. For standard user permissions, use `@salesforce/userPermission` instead.
+- **Flow:** Use a formula resource with `$Permission.namespace__PermissionName`, then a decision at flow start that routes to an “no access” screen or the main flow.
 
 ### Unlocking features in a scratch org (partner-provisioning CLI)
 
-To unlock the app's PSL-based features in a scratch org (e.g. for development or CI), use the **`sf force partner-provisioning`** CLI (or your org's equivalent) to assign the PSL and the matching permission set to the user.
+To unlock the app's PSL-based features in a scratch org (e.g. for development or CI), use the **`sf force partner-provisioning`** CLI (or your org's equivalent) to assign the PSL to the user. The PSL grants the custom permissions defined in the package.
 
 1. **Create and deploy** the scratch org (see [Installing Dreamhouse using a Scratch Org](#installing-dreamhouse-using-a-scratch-org)).
-2. **Assign PSL + permission set** for the tier you want (replace `dreamhouse` with your scratch org alias if different):
+2. **Assign the PSL** for the tier you want (replace `dreamhouse` with your scratch org alias if different):
 
    **Starter (view Properties only):**
    ```bash
-   sf force partner-provisioning assign --org dreamhouse --psl starter --permission-set Dreamhouse_Starter
+   sf force partner-provisioning assign --org dreamhouse --psl starter
    ```
 
    **Premium (add Property Map):**
    ```bash
-   sf force partner-provisioning assign --org dreamhouse --psl premium --permission-set Dreamhouse_Premium
+   sf force partner-provisioning assign --org dreamhouse --psl premium
    ```
 
    **Manage Properties (Brokers, edit, Create Property flow):**
    ```bash
-   sf force partner-provisioning assign --org dreamhouse --psl manageProperties --permission-set Dreamhouse_Manage
+   sf force partner-provisioning assign --org dreamhouse --psl manageProperties
    ```
 
-3. Re-login or refresh the org, then use the Dreamhouse app; the UI and flows will reflect the assigned tier (e.g. Property Map and Create Property flow only when the right PSL/permission set is assigned).
+3. Re-login or refresh the org, then use the Dreamhouse app; the UI and flows will reflect the assigned tier.
 
-If your CLI uses different subcommands or flags, adapt the above (e.g. `--license` instead of `--psl`, or a single command that assigns both PSL and permission set). The important part is that the user receives both the **Permission Set License** and the **permission set** (e.g. `Dreamhouse_Starter`, `Dreamhouse_Premium`, or `Dreamhouse_Manage`) so that custom permissions and object/tab/flow access line up with the tier.
+If your CLI uses different subcommands or flags, adapt the above (e.g. `--license` instead of `--psl`). The important part is that the user receives the **Permission Set License** so that the custom permissions and access line up with the tier.
 
 ### CI/CD and PSLs
 
-A base CI script is in `scripts/ci.sh`. It creates a scratch org, deploys source, and optionally runs tests. Integrate your **partner-provisioning** step after deploy so that the scratch org user has the desired PSL and permission set before running tests or building a package version. See the script comments and the table above for which PSL and permission set to assign per tier.
+A base CI script is in `scripts/ci.sh`. It creates a scratch org, deploys source, and optionally runs tests. Integrate your **partner-provisioning** step after deploy so that the scratch org user has the desired PSL before running tests or building a package version. See the script comments and the table above for which PSL to assign per tier.
 
 ---
 

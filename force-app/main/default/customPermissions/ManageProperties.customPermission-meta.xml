@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Grants access to view Brokers, edit Properties and Brokers, and run the Create Property flow. Required for Manage Properties tier.</description>
+    <isLicensed>true</isLicensed>
     <label>Manage Properties</label>
 </CustomPermission>

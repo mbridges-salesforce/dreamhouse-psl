@@ -25,15 +25,15 @@ sf project deploy start --target-org "$SCRATCH_ALIAS"
 # Option A: Assign the legacy full-access permission set (no PSL)
 # sf org assign permset --name dreamhouse --target-org "$SCRATCH_ALIAS"
 
-# Option B: Use partner-provisioning CLI to assign PSLs and linked permission sets (recommended)
-# This unlocks the app's feature tiers in the scratch org.
+# Option B: Use partner-provisioning CLI to assign PSLs (recommended)
+# This unlocks the app's feature tiers in the scratch org. The PSL grants the custom permissions.
 # See README.md section "Unlocking features with partner-provisioning CLI".
 if command -v sf &>/dev/null; then
   echo "To unlock PSL-based features, run the partner-provisioning commands (see README.md)."
   echo "Example (adjust to your CLI):"
-  echo "  sf force partner-provisioning assign --org $SCRATCH_ALIAS --psl starter --permission-set Dreamhouse_Starter"
-  echo "  sf force partner-provisioning assign --org $SCRATCH_ALIAS --psl premium --permission-set Dreamhouse_Premium"
-  echo "  sf force partner-provisioning assign --org $SCRATCH_ALIAS --psl manageProperties --permission-set Dreamhouse_Manage"
+  echo "  sf force partner-provisioning assign --org $SCRATCH_ALIAS --psl starter"
+  echo "  sf force partner-provisioning assign --org $SCRATCH_ALIAS --psl premium"
+  echo "  sf force partner-provisioning assign --org $SCRATCH_ALIAS --psl manageProperties"
 fi
 
 # 4. (Optional) Import sample data

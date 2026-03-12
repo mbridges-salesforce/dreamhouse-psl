@@ -11,5 +11,4 @@
     </customPermissions>
     <isSupplementLicense>false</isSupplementLicense>
     <label>Manage Properties</label>
-    <licenseExpirationPolicy>BlockNamespaceAccess</licenseExpirationPolicy>
 </PermissionSetLicenseDefinition>

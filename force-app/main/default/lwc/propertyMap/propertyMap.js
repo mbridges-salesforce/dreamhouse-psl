@@ -6,8 +6,9 @@ import {
     MessageContext
 } from 'lightning/messageService';
 import PROPERTYSELECTEDMC from '@salesforce/messageChannel/PropertySelected__c';
-// Premium tier: show map only when user has ViewPropertyMap (Premium PSL). Use namespaced name in managed package.
-import hasViewPropertyMap from '@salesforce/customPermission/dreamhousepsl__ViewPropertyMap';
+// PSL/feature gating: use Custom Permissions to hide/show UI (alternative: @salesforce/userPermission for standard permissions).
+// Premium tier: map visible only when user has ViewPropertyMap (Premium PSL). Namespaced for managed package.
+import hasViewPropertyMap from '@salesforce/customPermission/ViewPropertyMap';
 
 const fields = [
     'Property__c.Name',
@@ -25,6 +26,7 @@ export default class PropertyMap extends LightningElement {
     subscription = null;
     zoomLevel = 14;
 
+    /** True when user has ViewPropertyMap custom permission (Premium PSL). Controls visibility of map in template. */
     get isPremium() {
         return !!hasViewPropertyMap;
     }

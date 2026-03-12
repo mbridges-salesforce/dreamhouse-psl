@@ -5,5 +5,4 @@
     </customPermissions>
     <isSupplementLicense>false</isSupplementLicense>
     <label>Starter</label>
-    <licenseExpirationPolicy>BlockNamespaceAccess</licenseExpirationPolicy>
 </PermissionSetLicenseDefinition>

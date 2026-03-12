@@ -1,12 +1,14 @@
 public with sharing class PropertyController {
     private static final Decimal DEFAULT_MAX_PRICE = 9999999;
     private static final Integer DEFAULT_PAGE_SIZE = 9;
+    // Custom permission API names for PSL/feature gating (namespaced in managed package)
+    private static final String PERMISSION_VIEW_PROPERTIES = 'dreamhousepsl__ViewProperties';
 
     /**
      * Check if the running user has a custom permission (for PSL/feature gating).
-     * Use this or FeatureManagement.checkPermission() to gate logic by tier.
-     * @param permissionApiName API name of the custom permission (e.g. ManageProperties, ViewPropertyMap)
-     * @return true if the user has the permission via a permission set (e.g. PSL-assigned)
+     * Uses FeatureManagement.checkPermission() (Custom Permissions). Alternative: FeatureManagement.checkPackageBooleanValue() for package-level feature flags.
+     * @param permissionApiName API name of the custom permission (e.g. ManageProperties, ViewPropertyMap, ViewProperties)
+     * @return true if the user has the permission via PSL/permission set
      */
     @AuraEnabled(cacheable=true scope='global')
     public static Boolean hasPermission(String permissionApiName) {
@@ -14,7 +16,8 @@ public with sharing class PropertyController {
     }
 
     /**
-     * Endpoint that retrieves a paged and filtered list of properties
+     * Endpoint that retrieves a paged and filtered list of properties.
+     * Gated by ViewProperties custom permission (Starter PSL); returns empty result if user lacks permission.
      * @param searchKey String used for searching on property title, city and tags
      * @param maxPrice Maximum price
      * @param minBedrooms Minimum number of bedrooms
@@ -32,6 +35,15 @@ public with sharing class PropertyController {
         Integer pageSize,
         Integer pageNumber
     ) {
+        // Gate by Custom Permission (ViewProperties / Starter PSL)
+        if (!FeatureManagement.checkPermission(PERMISSION_VIEW_PROPERTIES)) {
+            PagedResult empty = new PagedResult();
+            empty.pageSize = pageSize != null ? (Integer) pageSize : DEFAULT_PAGE_SIZE;
+            empty.pageNumber = pageNumber != null ? (Integer) pageNumber : 1;
+            empty.totalItemCount = 0;
+            empty.records = new List<Property__c>();
+            return empty;
+        }
         // Normalize inputs
         Decimal safeMaxPrice = maxPrice ?? DEFAULT_MAX_PRICE;
         Integer safeMinBedrooms = minBedrooms ?? 0;
@@ -87,12 +99,16 @@ public with sharing class PropertyController {
     }
 
     /**
-     * Endpoint that retrieves pictures associated with a property
+     * Endpoint that retrieves pictures associated with a property.
+     * Gated by ViewProperties custom permission (user must have Starter PSL or higher).
      * @param propertyId Property Id
-     * @return List of ContentVersion holding the pictures
+     * @return List of ContentVersion holding the pictures, or null if no permission
      */
     @AuraEnabled(cacheable=true scope='global')
     public static List<ContentVersion> getPictures(Id propertyId) {
+        if (!FeatureManagement.checkPermission(PERMISSION_VIEW_PROPERTIES)) {
+            return null;
+        }
         List<ContentDocumentLink> links = [
             SELECT Id, LinkedEntityId, ContentDocument.Title
             FROM ContentDocumentLink
