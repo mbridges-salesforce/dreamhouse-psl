@@ -2,7 +2,7 @@ public with sharing class PropertyController {
     private static final Decimal DEFAULT_MAX_PRICE = 9999999;
     private static final Integer DEFAULT_PAGE_SIZE = 9;
     // Custom permission API names for PSL/feature gating (namespaced in managed package)
-    private static final String PERMISSION_VIEW_PROPERTIES = 'dreamhousepsl__ViewProperties';
+    private static final String PERMISSION_VIEW_PROPERTIES = 'dreamhousePSL__ViewProperties';
 
     /**
      * Check if the running user has a custom permission (for PSL/feature gating).

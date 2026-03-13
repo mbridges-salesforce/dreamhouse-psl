@@ -4,8 +4,8 @@
       "path": "force-app",
       "default": true,
       "package": "dreamhousePSL",
-      "versionName": "Summer '25",
-      "versionNumber": "64.0.0.NEXT"
+      "versionName": "dreamhousePSL Ver 1.0.0",
+      "versionNumber": "1.0.0.NEXT"
     }
   ],
   "name": "dreamhousepsl",
@@ -13,8 +13,7 @@
   "sfdcLoginUrl": "https://login.salesforce-com.wu7v6rz4w3181w0xioul9o7yj108wy.wa.crm.dev:6101/",
   "sourceApiVersion": "66.0",
   "packageAliases": {
-    "dreamhousePSL": "0Hoxx0000004CAeCAM",
-    "dreamhousePSL@64.0.0-1": "04txx0000004HPuAAM",
-    "dreamhousePSL@64.0.0-2": "04txx0000004HRWAA2"
+    "dreamhousePSL": "0Hoxx0000004CAeCAM",    
+    "dreamhousePSL@1.0.0-1": "04txx0000004HT8AAM"
   }
 }
