@@ -186,6 +186,5 @@
     <customPermissions>
         <enabled>true</enabled>
         <name>dreamhousePSL__ViewPropertyMap</name>
-    </customPermissions>
-    <license>premium</license>
+    </customPermissions>    
 </PermissionSet>

@@ -169,6 +169,5 @@
     <customPermissions>
         <enabled>true</enabled>
         <name>dreamhousePSL__ViewProperties</name>
-    </customPermissions>    
-    <license>starter</license>
+    </customPermissions>        
 </PermissionSet>

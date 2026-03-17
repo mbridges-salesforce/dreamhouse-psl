@@ -1,8 +1,9 @@
 <template>
-    <lightning-card
-        title="Sample Data Import"
-        icon-name="standard:product_transfer"
-    >
+    <template lwc:if={canManageProperties}>
+        <lightning-card
+            title="Sample Data Import"
+            icon-name="standard:product_transfer"
+        >
         <div class="slds-var-m-around_medium">
             <p class="slds-var-m-bottom_small">
                 Click the button below to initialize the Property and Broker
@@ -16,4 +17,5 @@
             ></lightning-button>
         </div>
     </lightning-card>
+    </template>
 </template>

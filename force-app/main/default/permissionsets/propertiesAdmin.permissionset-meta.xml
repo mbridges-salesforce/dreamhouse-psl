@@ -238,6 +238,5 @@
     <customPermissions>
         <enabled>true</enabled>
         <name>dreamhousePSL__ManageProperties</name>
-    </customPermissions>
-    <license>manageProperties</license>
+    </customPermissions>    
 </PermissionSet>

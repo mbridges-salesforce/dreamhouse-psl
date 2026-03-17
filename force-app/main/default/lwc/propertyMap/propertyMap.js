@@ -10,12 +10,20 @@ import PROPERTYSELECTEDMC from '@salesforce/messageChannel/PropertySelected__c';
 // Premium tier: map visible only when user has ViewPropertyMap (Premium PSL). Namespaced for managed package.
 import hasViewPropertyMap from '@salesforce/customPermission/ViewPropertyMap';
 
+const NS = 'dreamhousePSL__';
+
+function getFieldValueFromFields(dataFields, fieldName) {
+    const field = dataFields?.[NS + fieldName] ?? dataFields?.[fieldName];
+    return field?.value;
+}
+
+// Location compound sub-fields must be namespaced in 2GP (e.g. dreamhousePSL__Location__Latitude__s).
 const fields = [
-    'Property__c.Name',
-    'Property__c.Address__c',
-    'Property__c.City__c',
-    'Property__c.Location__Latitude__s',
-    'Property__c.Location__Longitude__s'
+    'dreamhousePSL__Property__c.Name',
+    'dreamhousePSL__Property__c.dreamhousePSL__Address__c',
+    'dreamhousePSL__Property__c.dreamhousePSL__City__c',
+    'dreamhousePSL__Property__c.dreamhousePSL__Location__Latitude__s',
+    'dreamhousePSL__Property__c.dreamhousePSL__Location__Longitude__s'
 ];
 
 export default class PropertyMap extends LightningElement {
@@ -38,16 +46,21 @@ export default class PropertyMap extends LightningElement {
     wiredRecord({ error, data }) {
         if (data) {
             this.error = undefined;
-            const property = data.fields;
-            this.address = `${property.Address__c.value}, ${property.City__c.value}`;
+            const f = data.fields;
+            const address = getFieldValueFromFields(f, 'Address__c');
+            const city = getFieldValueFromFields(f, 'City__c');
+            const lat = getFieldValueFromFields(f, 'Location__Latitude__s');
+            const lng = getFieldValueFromFields(f, 'Location__Longitude__s');
+            const name = getFieldValueFromFields(f, 'Name');
+            this.address = [address, city].filter(Boolean).join(', ');
             this.markers = [
                 {
                     location: {
-                        Latitude: property.Location__Latitude__s.value,
-                        Longitude: property.Location__Longitude__s.value
+                        Latitude: lat,
+                        Longitude: lng
                     },
-                    title: `${property.Name.value}`,
-                    description: `<b>Address</b>: ${property.Address__c.value}`,
+                    title: name ?? '',
+                    description: `<b>Address</b>: ${address ?? ''}`,
                     mapIcon: {
                         path: 'M1472 992v480q0 26-19 45t-45 19h-384v-384h-256v384h-384q-26 0-45-19t-19-45v-480q0-1 .5-3t.5-3l575-474 575 474q1 2 1 6zm223-69l-62 74q-8 9-21 11h-3q-13 0-21-7l-692-577-692 577q-12 8-24 7-13-2-21-11l-62-74q-8-10-7-23.5t11-21.5l719-599q32-26 76-26t76 26l244 204v-195q0-14 9-23t23-9h192q14 0 23 9t9 23v408l219 182q10 8 11 21.5t-7 23.5z',
                         fillColor: '#f28b00',

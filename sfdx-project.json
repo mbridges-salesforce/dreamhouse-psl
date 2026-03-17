@@ -4,8 +4,8 @@
       "path": "force-app",
       "default": true,
       "package": "dreamhousePSL",
-      "versionName": "dreamhousePSL Ver 1.3.0",
-      "versionNumber": "1.3.0.NEXT"
+      "versionName": "dreamhousePSL Ver 1.7.0",
+      "versionNumber": "1.7.0.NEXT"
     }
   ],
   "name": "dreamhousepsl",
@@ -16,6 +16,11 @@
     "dreamhousePSL": "0Hoxx0000004CAeCAM",
     "dreamhousePSL@1.0.0-1": "04txx0000004HT8AAM",
     "dreamhousePSL@1.1.0-1": "04txx0000004HUkAAM",
-    "dreamhousePSL@1.2.0-1": "04txx0000004HWMAA2"
+    "dreamhousePSL@1.2.0-1": "04txx0000004HWMAA2",
+    "dreamhousePSL@1.3.0-1": "04txx0000004HXyAAM",
+    "dreamhousePSL@1.4.0-1": "04txx0000004HZaAAM",
+    "dreamhousePSL@1.5.0-1": "04txx0000004HbCAAU",
+    "dreamhousePSL@1.6.0-1": "04txx0000004HcoAAE",
+    "dreamhousePSL@1.7.0-1": "04txx0000004HeQAAU"
   }
 }

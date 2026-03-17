@@ -39,9 +39,10 @@ Each tier is enforced in code and metadata so that UI and logic only run when th
 
 | Gated feature | What’s gated | Where to look in the code |
 |---------------|--------------|----------------------------|
-| **Property list / Explorer / Finder** | Paged property list and pictures (API) | **Apex:** `force-app/main/default/classes/PropertyController.cls` — `getPagedPropertyList()` and `getPictures()` return empty/null unless the user has the `ViewProperties` custom permission. Uses `FeatureManagement.checkPermission('dreamhousepsl__ViewProperties')`. |
-| **Property Map (Premium)** | Visibility of the map component | **LWC:** `force-app/main/default/lwc/propertyMap/propertyMap.js` — imports `@salesforce/customPermission/dreamhousepsl__ViewPropertyMap`. The getter `isPremium` is true only when the user has that permission. `propertyMap.html` uses `lwc:if={isPremium}` to show the map or the “Premium feature” message. |
-| **Create Property flow** | Whether the flow runs or shows “No Access” | **Flow:** `force-app/main/default/flows/Create_property.flow-meta.xml` — first element is the **Check_Manage_Properties** decision. The formula `user_has_manage_properties` is `$Permission.dreamhousepsl__ManageProperties`. If false, the flow goes to the **no_access** screen; if true, it continues to the **new_property** screen. |
+| **Property list / Explorer / Finder** | Paged property list and pictures (API) | **Apex:** `force-app/main/default/classes/PropertyController.cls` — `getPagedPropertyList()` and `getPictures()` return empty/null unless the user has the `ViewProperties` custom permission. Uses `FeatureManagement.checkPermission('dreamhousePSL__ViewProperties')`. |
+| **Property Map (Premium)** | Visibility of the map component | **LWC:** `force-app/main/default/lwc/propertyMap/propertyMap.js` — imports `@salesforce/customPermission/ViewPropertyMap`. The getter `isPremium` is true only when the user has that permission. `propertyMap.html` uses `lwc:if={isPremium}` to show the map or the “Premium feature” message. |
+| **Create Property flow** | Whether the flow runs or shows “No Access” | **Flow:** `force-app/main/default/flows/Create_property.flow-meta.xml` — first element is the **Check_Manage_Properties** decision. The formula `user_has_manage_properties` is `$Permission.dreamhousePSL__ManageProperties`. If false, the flow goes to the **no_access** screen; if true, it continues to the **new_property** screen. |
+| **Sample Data Import** | Visibility of the import card and execution of import | **LWC:** `force-app/main/default/lwc/sampleDataImporter/sampleDataImporter.js` — imports `@salesforce/customPermission/ManageProperties`; getter `canManageProperties` and `lwc:if={canManageProperties}` hide the card unless the user has the permission. **Apex:** `SampleDataController.importSampleData()` throws unless `FeatureManagement.checkPermission('dreamhousePSL__ManageProperties')`. |
 
 **Patterns used:**
 
@@ -244,7 +245,9 @@ Make sure to start from a brand-new environment to avoid conflicts with previous
 
 ## Note on Sample Data Import
 
-Properties inserted using the Salesforce CLI will appear as listed on TODAY() - 10 days. If you want to have this value randomized, perform the data import from the app Settings tab instead.
+The **Sample Data Import** card on the app’s Settings tab is only visible to users who have the **Manage Properties** custom permission (e.g. via the Manage Properties PSL). The import action is also enforced in Apex: if the user lacks that permission, the import fails with a clear error. Assign the **Manage Properties** PSL (or a permission set that includes `ManageProperties`) to allow users to see and run the import.
+
+Properties inserted using the Salesforce CLI will appear as listed on TODAY() - 10 days. If you want to have this value randomized, perform the data import from the app Settings tab instead (as a user with Manage Properties).
 
 ## Optional Installation Instructions
 

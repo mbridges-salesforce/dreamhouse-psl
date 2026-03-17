@@ -17,6 +17,12 @@ const LEAFLET_NOT_LOADED = 0;
 const LEAFLET_LOADING = 1;
 const LEAFLET_READY = 2;
 
+const NS = 'dreamhousePSL__';
+
+function getField(record, fieldName) {
+    return record[NS + fieldName] ?? record[fieldName];
+}
+
 export default class PropertyListMap extends LightningElement {
     properties = [];
 
@@ -147,19 +153,25 @@ export default class PropertyListMap extends LightningElement {
             publish(this.messageContext, PROPERTY_SELECTED, message);
         };
 
-        // Prepare property markers
-        const markers = this.properties.map((property) => {
-            const latLng = [
-                property.Location__Latitude__s,
-                property.Location__Longitude__s
-            ];
-            const tooltipMarkup = this.getTooltipMarkup(property);
-            const marker = L.marker(latLng, { icon });
-            marker.propertyId = property.Id;
-            marker.on('click', markerClickHandler);
-            marker.bindTooltip(tooltipMarkup, { offset: [45, -40] });
-            return marker;
-        });
+        // Prepare property markers (skip properties without valid coordinates; use namespaced fields in package)
+        const markers = this.properties
+            .filter(
+                (property) =>
+                    getField(property, 'Location__Latitude__s') != null &&
+                    getField(property, 'Location__Longitude__s') != null
+            )
+            .map((property) => {
+                const latLng = [
+                    getField(property, 'Location__Latitude__s'),
+                    getField(property, 'Location__Longitude__s')
+                ];
+                const tooltipMarkup = this.getTooltipMarkup(property);
+                const marker = L.marker(latLng, { icon });
+                marker.propertyId = property.Id;
+                marker.on('click', markerClickHandler);
+                marker.bindTooltip(tooltipMarkup, { offset: [45, -40] });
+                return marker;
+            });
 
         // Create a layer with property markers and add it to map
         this.propertyLayer = L.layerGroup(markers);
@@ -174,10 +186,14 @@ export default class PropertyListMap extends LightningElement {
     }
 
     getTooltipMarkup(property) {
-        return `<div class="tooltip-picture" style="background-image:url(${property.Thumbnail__c})">  
+        const thumb = getField(property, 'Thumbnail__c') || '';
+        const name = getField(property, 'Name') ?? property.Name ?? '';
+        const beds = getField(property, 'Beds__c');
+        const baths = getField(property, 'Baths__c');
+        return `<div class="tooltip-picture" style="background-image:url(${thumb})">  
   <div class="lower-third">
-    <h1>${property.Name}</h1>
-    <p>Beds: ${property.Beds__c} - Baths: ${property.Baths__c}</p>
+    <h1>${name}</h1>
+    <p>Beds: ${beds ?? ''} - Baths: ${baths ?? ''}</p>
   </div>
 </div>`;
     }

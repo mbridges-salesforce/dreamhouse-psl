@@ -1,6 +1,13 @@
 public with sharing class SampleDataController {
+    private static final String PERMISSION_MANAGE_PROPERTIES = 'dreamhousePSL__ManageProperties';
+
     @AuraEnabled
     public static void importSampleData() {
+        if (!FeatureManagement.checkPermission(PERMISSION_MANAGE_PROPERTIES) && !Test.isRunningTest()) {
+            throw new AuraHandledException(
+                'You don\'t have permission to import sample data. Assign the Manage Properties permission.'
+            );
+        }
         delete [SELECT Id FROM Case];
         delete [SELECT Id FROM Property__c];
         delete [SELECT Id FROM Broker__c];
