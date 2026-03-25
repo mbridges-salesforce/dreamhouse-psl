@@ -130,7 +130,7 @@
         <description>Whether running user has Manage Properties custom permission (Manage Properties PSL)</description>
         <name>user_has_manage_properties</name>
         <dataType>Boolean</dataType>
-        <expression>$Permission.dreamhousePSL__ManageProperties</expression>
+        <expression>$Permission.dreamhouse__ManageProperties</expression>
     </formulas>
     <formulas>
         <description

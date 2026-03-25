@@ -10,20 +10,20 @@ import PROPERTYSELECTEDMC from '@salesforce/messageChannel/PropertySelected__c';
 // Premium tier: map visible only when user has ViewPropertyMap (Premium PSL). Namespaced for managed package.
 import hasViewPropertyMap from '@salesforce/customPermission/ViewPropertyMap';
 
-const NS = 'dreamhousePSL__';
+const NS = 'dreamhouse__';
 
 function getFieldValueFromFields(dataFields, fieldName) {
     const field = dataFields?.[NS + fieldName] ?? dataFields?.[fieldName];
     return field?.value;
 }
 
-// Location compound sub-fields must be namespaced in 2GP (e.g. dreamhousePSL__Location__Latitude__s).
+// Location compound sub-fields must be namespaced in 2GP (e.g. dreamhouse__Location__Latitude__s).
 const fields = [
-    'dreamhousePSL__Property__c.Name',
-    'dreamhousePSL__Property__c.dreamhousePSL__Address__c',
-    'dreamhousePSL__Property__c.dreamhousePSL__City__c',
-    'dreamhousePSL__Property__c.dreamhousePSL__Location__Latitude__s',
-    'dreamhousePSL__Property__c.dreamhousePSL__Location__Longitude__s'
+    'Property__c.Name',
+    'Property__c.dreamhouse__Address__c',
+    'Property__c.dreamhouse__City__c',
+    'Property__c.dreamhouse__Location__Latitude__s',
+    'Property__c.dreamhouse__Location__Longitude__s'
 ];
 
 export default class PropertyMap extends LightningElement {

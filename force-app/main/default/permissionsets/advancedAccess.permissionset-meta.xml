@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">    
-    <label>View Properties Basic</label>
-    <description>Grants access to view the Properties list and Property Explorer/Finder. Required for Starter tier.</description>
+    <label>DreamHouse Advanced Access</label>
+    <description>Grants access to view the Properties list and Property Explorer/Finder. Required for Advanced tier.</description>
     <applicationVisibilities>
         <application>Dreamhouse</application>
         <visible>true</visible>
@@ -86,7 +86,7 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Property__c.Location__c</field>
-        <readable>false</readable>
+        <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
@@ -148,7 +148,7 @@
         <field>Property__c.Zip__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <hasActivationRequired>false</hasActivationRequired>
+    <hasActivationRequired>false</hasActivationRequired>    
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>
@@ -158,16 +158,33 @@
         <object>Property__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Broker__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
     <tabSettings>
         <tab>Property_Explorer</tab>
         <visibility>Visible</visibility>
     </tabSettings>    
+    <tabSettings>
+        <tab>Property_Finder</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
     <tabSettings>
         <tab>Property__c</tab>
         <visibility>Visible</visibility>
     </tabSettings>    
     <customPermissions>
         <enabled>true</enabled>
-        <name>dreamhousePSL__ViewProperties</name>
-    </customPermissions>        
+        <name>ViewProperties</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>ViewPropertyMap</name>
+    </customPermissions>    
 </PermissionSet>
