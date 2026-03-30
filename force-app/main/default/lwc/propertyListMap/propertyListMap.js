@@ -17,7 +17,7 @@ const LEAFLET_NOT_LOADED = 0;
 const LEAFLET_LOADING = 1;
 const LEAFLET_READY = 2;
 
-const NS = 'dreamhousePSL__';
+const NS = 'dreamhouse__';
 
 function getField(record, fieldName) {
     return record[NS + fieldName] ?? record[fieldName];

@@ -16,7 +16,7 @@
         </targetConfig>
         <targetConfig targets="lightning__RecordPage">
             <objects>
-                <object>dreamhousePSL__Property__c</object>
+                <object>Property__c</object>
             </objects>
             <supportedFormFactors>
                 <supportedFormFactor type="Large" />

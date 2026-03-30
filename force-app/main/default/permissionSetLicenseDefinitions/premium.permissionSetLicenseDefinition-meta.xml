@@ -1,18 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSetLicenseDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
-    <customObjects>
-        <name>Broker</name>        
-        <allowCreate>false</allowCreate>
-        <allowDelete>false</allowDelete>        
-        <allowUpdate>false</allowUpdate>        
-        <allowRead>true</allowRead>        
-    </customObjects>
-    <customPermissions>
-        <name>ViewProperties</name>
-    </customPermissions>
     <customPermissions>
         <name>ViewPropertyMap</name>
     </customPermissions>
     <isSupplementLicense>true</isSupplementLicense>
-    <label>Premium</label>
+    <label>DreamHouse Premium Access</label>
 </PermissionSetLicenseDefinition>

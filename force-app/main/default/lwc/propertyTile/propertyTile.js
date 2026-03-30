@@ -2,7 +2,7 @@ import { LightningElement, api } from 'lwc';
 import FORM_FACTOR from '@salesforce/client/formFactor';
 import { NavigationMixin } from 'lightning/navigation';
 
-const NS = 'dreamhousePSL__';
+const NS = 'dreamhouse__';
 
 function getField(record, fieldName) {
     return record?.[NS + fieldName] ?? record?.[fieldName];
@@ -43,7 +43,7 @@ export default class PropertyTile extends NavigationMixin(LightningElement) {
                 type: 'standard__recordPage',
                 attributes: {
                     recordId: this.property.Id,
-                    objectApiName: 'dreamhousePSL__Property__c',
+                    objectApiName: 'Property__c',
                     actionName: 'view'
                 }
             });

@@ -1,5 +1,5 @@
 public with sharing class SampleDataController {
-    private static final String PERMISSION_MANAGE_PROPERTIES = 'dreamhousePSL__ManageProperties';
+    private static final String PERMISSION_MANAGE_PROPERTIES = 'dreamhouse__ManageProperties';
 
     @AuraEnabled
     public static void importSampleData() {
