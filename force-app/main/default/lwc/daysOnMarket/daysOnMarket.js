@@ -1,13 +1,13 @@
-import { LightningElement, api, wire } from 'lwc';
-import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
-import {
-    subscribe,
-    unsubscribe,
-    MessageContext
-} from 'lightning/messageService';
 import PROPERTYSELECTEDMC from '@salesforce/messageChannel/PropertySelected__c';
 import DATE_LISTED_FIELD from '@salesforce/schema/Property__c.Date_Listed__c';
 import DAYS_ON_MARKET_FIELD from '@salesforce/schema/Property__c.Days_On_Market__c';
+import {
+    MessageContext,
+    subscribe,
+    unsubscribe
+} from 'lightning/messageService';
+import { getFieldValue, getRecord } from 'lightning/uiRecordApi';
+import { LightningElement, api, wire } from 'lwc';
 
 const MAX_DAYS_NORMAL_STATUS = 30;
 const MAX_DAYS_WARNING_STATUS = 60;

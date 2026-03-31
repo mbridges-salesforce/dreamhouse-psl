@@ -33,7 +33,7 @@ export default class BrokerCard extends NavigationMixin(LightningElement) {
             type: 'standard__recordPage',
             attributes: {
                 recordId: this.brokerId,
-                objectApiName: 'Property__c',
+                objectApiName: 'Broker__c',
                 actionName: 'view'
             }
         });
