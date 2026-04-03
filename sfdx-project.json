@@ -2,19 +2,20 @@
   "packageDirectories": [
     {
       "path": "force-app",
-      "default": true,
       "package": "dreamhouse",
-      "versionName": "ver 0.1",
-      "versionNumber": "0.1.0.NEXT",
+      "versionName": "ver 0.2",
+      "versionNumber": "0.2.0.NEXT",
+      "ancestorVersion": "HIGHEST",
       "versionDescription": ""
     }
   ],
   "name": "dreamhouse",
   "namespace": "dreamhouse",
-  "sfdcLoginUrl": "https://login.salesforce-com.wu7v6rz4w3181w0xioul9o7yj108wy.wa.crm.dev:6101/",
+  "sfdcLoginUrl": "https://login.salesforce-com.mvuqhf2f565w10gpbaa83fv861zv.wc.crm.dev:6101/",
   "sourceApiVersion": "66.0",
   "packageAliases": {
-    "dreamhouse": "0Hoxx0000004CCGCA2",
-    "dreamhouse@0.1.0-1": "04txx0000004Hg2AAE"
+    "dreamhouse": "0Hoxx0000004C92CAE",
+    "dreamhouse@0.1.0-1": "04txx0000004HOIAA2",
+    "dreamhouse@0.2.0-1": "04txx0000004HPuAAM"
   }
 }
