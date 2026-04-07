@@ -1,6 +1,7 @@
 {
     "orgName": "dreamhouse",
     "features": ["Walkthroughs", "EnableSetPasswordInApi","PartnerLicensingAndProvisioningPlatform"],
+    "edition": "enterprise",
     "settings": {
         "lightningExperienceSettings": {
             "enableS1DesktopEnabled": true
