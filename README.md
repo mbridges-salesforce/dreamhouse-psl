@@ -25,11 +25,11 @@ The app is structured as a **Managed 2GP** with a **linked namespace** and three
 
 ### Feature tiers
 
-| Tier | PSL | What's included |
-|------|-----|-----------------|
-| **Starter** | Starter | View Properties (list, Property Explorer, Property Finder). Read-only. Custom permission: `ViewProperties`. |
-| **Premium** | Premium | Everything in Starter + **Property Map** component. Custom permission: `ViewPropertyMap`. |
-| **Manage Properties** | Manage Properties | View Brokers, edit Properties and Brokers, run **Create Property** flow. Custom permission: `ManageProperties`. |
+| Tier | PSL (metadata / `sf license provision --license`) | What's included |
+|------|------------------------------------------------------|-----------------|
+| **Starter** | `base` | View Properties (list, Property Explorer, Property Finder). Read-only. Custom permission: `ViewProperties`. |
+| **Premium** | `premium` | Everything in Starter + **Property Map** component. Custom permission: `ViewPropertyMap`. |
+| **Manage Properties** | `full` | View Brokers, edit Properties and Brokers, run **Create Property** flow. Custom permission: `ManageProperties`. |
 
 The PSL definitions grant the custom permissions; on install/assign, the user gets those permissions (no separate permission sets). **Custom permissions:** `ViewProperties`, `ViewPropertyMap`, `ManageProperties` (see `force-app/main/default/customPermissions/`).
 
@@ -50,35 +50,63 @@ Each tier is enforced in code and metadata so that UI and logic only run when th
 - **LWC:** `@salesforce/customPermission/namespace__PermissionName` to get a static boolean; use it in a getter and `lwc:if` in the template. For standard user permissions, use `@salesforce/userPermission` instead.
 - **Flow:** Use a formula resource with `$Permission.namespace__PermissionName`, then a decision at flow start that routes to an “no access” screen or the main flow.
 
-### Unlocking features in a scratch org (partner-provisioning CLI)
+### Unlocking features in a scratch org (sf license provision)
 
-To unlock the app's PSL-based features in a scratch org (e.g. for development or CI), use the **`sf force partner-provisioning`** CLI (or your org's equivalent) to assign the PSL to the user. The PSL grants the custom permissions defined in the package.
+To unlock the app's PSL-based features in a scratch org (e.g. for development or CI), use **`sf license provision`**. It sets the **quantity of seats** for a given Permission Set License in the target org. The PSL then grants the custom permissions defined in the package.
+
+**Usage (summary):** `sf license provision -o <target-org> [-n namespace] [-l license] [-q quantity] [-s start-date] [-e end-date] [-f definition-file]`
+
+| Flag | Description |
+|------|-------------|
+| `-o`, `--target-org` | (Required) Scratch org username or alias. |
+| `-n`, `--namespace` | Package namespace that owns the PSL (this repo: `dreamhouse`). |
+| `-l`, `--license` | Permission Set License name for the package PSL (this repo: `base`, `premium`, or `full`, matching `permissionSetLicenseDefinitions/*.permissionSetLicenseDefinition-meta.xml`). |
+| `-q`, `--quantity` | Number of licenses to provision. |
+| `-s`, `--start-date` | `YYYY-MM-DD` (optional; defaults to today). |
+| `-e`, `--end-date` | `YYYY-MM-DD` (optional; default is no expiration). |
+| `-f`, `--definition-file` | JSON file to provision **multiple** PSLs in one command (instead of `-n`/`-l`/`-q` per PSL). |
+
+`--license` must match how the CLI resolves the PSL for your namespace. For this package, use the same short names as the PSL definition files (`base`, `premium`, `full` — not the human-readable `<label>` in metadata, e.g. “DreamHouse Base Access”).
+
+| Tier | Value for `--license` |
+|------|------------------------|
+| Starter | `base` |
+| Premium | `premium` |
+| Manage Properties | `full` |
 
 1. **Create and deploy** the scratch org (see [Installing Dreamhouse using a Scratch Org](#installing-dreamhouse-using-a-scratch-org)).
-2. **Assign the PSL** for the tier you want (replace `dreamhouse` with your scratch org alias if different):
+2. **Provision the PSL** for the tier you want (replace the org alias if it is not `dreamhouse`):
 
    **Starter (view Properties only):**
    ```bash
-   sf force partner-provisioning assign --org dreamhouse --psl starter
+   sf license provision --target-org dreamhouse --namespace dreamhouse --license base --quantity 1
    ```
 
    **Premium (add Property Map):**
    ```bash
-   sf force partner-provisioning assign --org dreamhouse --psl premium
+   sf license provision --target-org dreamhouse --namespace dreamhouse --license premium --quantity 1
    ```
 
    **Manage Properties (Brokers, edit, Create Property flow):**
    ```bash
-   sf force partner-provisioning assign --org dreamhouse --psl manageProperties
+   sf license provision --target-org dreamhouse --namespace dreamhouse --license full --quantity 1
    ```
 
-3. Re-login or refresh the org, then use the Dreamhouse app; the UI and flows will reflect the assigned tier.
+   Optional dates (example):
+   ```bash
+   sf license provision -o dreamhouse -n dreamhouse -l full -q 1 -s 2026-03-30 -e 2027-03-30
+   ```
 
-If your CLI uses different subcommands or flags, adapt the above (e.g. `--license` instead of `--psl`). The important part is that the user receives the **Permission Set License** so that the custom permissions and access line up with the tier.
+   **Multiple PSLs in one call** (paths and file format per your CLI docs):
+   ```bash
+   sf license provision --target-org dreamhouse --definition-file path/to/provisionPSLs.json
+   ```
+
+3. Assign the provisioned license to users in Setup if required by your org, then re-login or refresh; the UI and flows reflect the tier.
 
 ### CI/CD and PSLs
 
-A base CI script is in `scripts/ci.sh`. It creates a scratch org, deploys source, and optionally runs tests. Integrate your **partner-provisioning** step after deploy so that the scratch org user has the desired PSL before running tests or building a package version. See the script comments and the table above for which PSL to assign per tier.
+A base CI script is in `scripts/ci.sh`. It creates a scratch org, deploys source, and optionally runs tests. Integrate **`sf license provision`** after deploy so the scratch org has the desired PSL seats before tests or package version work. See the script comments and the table above for which `--license` value to use per tier.
 
 ---
 
@@ -139,7 +167,7 @@ A base CI script is in `scripts/ci.sh`. It creates a scratch org, deploys source
     sf project deploy start
     ```
 
-1. Assign the **dreamhouse** permission set to the default user (full access, no PSL), or use the [partner-provisioning CLI](#unlocking-features-in-a-scratch-org-partner-provisioning-cli) to assign PSL-based tiers (Starter, Premium, Manage Properties):
+1. Assign the **dreamhouse** permission set to the default user (full access, no PSL), or use [`sf license provision`](#unlocking-features-in-a-scratch-org-sf-license-provision) to provision PSL-based tiers (Starter, Premium, Manage Properties):
 
     ```
     sf org assign permset -n dreamhouse
