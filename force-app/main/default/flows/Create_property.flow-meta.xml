@@ -191,7 +191,7 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Broker__c</field>
+            <field>dreamhouse__Broker__c</field>
             <value>
                 <elementReference>property_broker.recordId</elementReference>
             </value>
@@ -552,7 +552,7 @@
             <inputParameters>
                 <name>objectApiName</name>
                 <value>
-                    <stringValue>Property__c</stringValue>
+                    <stringValue>dreamhouse__Property__c</stringValue>
                 </value>
             </inputParameters>
             <inputsOnNextNavToAssocScrn

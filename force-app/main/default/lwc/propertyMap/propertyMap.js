@@ -17,13 +17,13 @@ function getFieldValueFromFields(dataFields, fieldName) {
     return field?.value;
 }
 
-// Location compound sub-fields must be namespaced in 2GP (e.g. dreamhouse__Location__Latitude__s).
+// Object + custom fields must match org API names (namespaced 2GP: dreamhouse__Property__c).
 const fields = [
-    'Property__c.Name',
-    'Property__c.dreamhouse__Address__c',
-    'Property__c.dreamhouse__City__c',
-    'Property__c.dreamhouse__Location__Latitude__s',
-    'Property__c.dreamhouse__Location__Longitude__s'
+    'dreamhouse__Property__c.Name',
+    'dreamhouse__Property__c.dreamhouse__Address__c',
+    'dreamhouse__Property__c.dreamhouse__City__c',
+    'dreamhouse__Property__c.dreamhouse__Location__Latitude__s',
+    'dreamhouse__Property__c.dreamhouse__Location__Longitude__s'
 ];
 
 export default class PropertyMap extends LightningElement {

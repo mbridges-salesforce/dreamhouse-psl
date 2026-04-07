@@ -3,8 +3,8 @@ import { getLocationService } from 'lightning/mobileCapabilities';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 
 // Using hardcoded fields due to LWC bug. Location compound sub-fields must be namespaced in 2GP.
-const LATITUDE_FIELD = 'Property__c.dreamhouse__Location__Latitude__s';
-const LONGITUDE_FIELD = 'Property__c.dreamhouse__Location__Longitude__s';
+const LATITUDE_FIELD = 'dreamhouse__Property__c.dreamhouse__Location__Latitude__s';
+const LONGITUDE_FIELD = 'dreamhouse__Property__c.dreamhouse__Location__Longitude__s';
 
 const fields = [LATITUDE_FIELD, LONGITUDE_FIELD];
 

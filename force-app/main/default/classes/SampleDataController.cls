@@ -42,18 +42,16 @@ public with sharing class SampleDataController {
         List<Property__c> properties = parsePropertiesJson(propertiesJSON);
         randomizeDateListed(properties);
         insert properties;
+        assignRandomBrokersToProperties();
     }
 
     /**
      * Parse properties JSON into SObject list. Uses parser to avoid namespace-sensitive
      * typed deserialization issues in managed packages (e.g. Status__c token errors).
+     * Broker__r in JSON is skipped here; brokers are assigned after insert.
      */
     private static List<Property__c> parsePropertiesJson(String jsonStr) {
         List<Property__c> properties = new List<Property__c>();
-        Map<Decimal, Id> brokerIdByBrokerId = new Map<Decimal, Id>();
-        for (Broker__c b : [SELECT Id, Broker_Id__c FROM Broker__c]) {
-            brokerIdByBrokerId.put(b.Broker_Id__c, b.Id);
-        }
         JSONParser parser = JSON.createParser(jsonStr);
         while (parser.nextToken() != null) {
             if (parser.getCurrentToken() == JSONToken.START_OBJECT) {
@@ -65,8 +63,7 @@ public with sharing class SampleDataController {
                         if (parser.getCurrentToken() == JSONToken.START_OBJECT) {
                             parser.nextToken(); // field name
                             parser.nextToken(); // value
-                            Decimal refId = parser.getDecimalValue();
-                            prop.put('Broker__c', brokerIdByBrokerId.get(refId));
+                            parser.getDecimalValue();
                             parser.nextToken(); // END_OBJECT
                         }
                     } else {
@@ -100,6 +97,20 @@ public with sharing class SampleDataController {
             return parser.getBooleanValue();
         }
         return null;
+    }
+
+    private static void assignRandomBrokersToProperties() {
+        List<Broker__c> brokers = [SELECT Id FROM Broker__c];
+        if (brokers.isEmpty()) {
+            return;
+        }
+        List<Property__c> props = [SELECT Id FROM Property__c];
+        Integer n = brokers.size();
+        for (Property__c prop : props) {
+            Integer i = (Integer) (Math.random() * n);
+            prop.Broker__c = brokers[i].Id;
+        }
+        update props;
     }
 
     private static void insertContacts() {
