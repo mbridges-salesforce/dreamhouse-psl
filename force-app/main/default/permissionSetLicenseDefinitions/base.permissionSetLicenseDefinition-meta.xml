@@ -14,5 +14,4 @@
     <defaultTrialLicenseCount>10</defaultTrialLicenseCount>
     <defaultTrialLengthInDays>30</defaultTrialLengthInDays>
     <label>DreamHouse Base Access</label>
-    <userLicenseRestrictions>${internal}</userLicenseRestrictions>
 </PermissionSetLicenseDefinition>
