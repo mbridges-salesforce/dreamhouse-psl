@@ -3,6 +3,9 @@
     <customPermissions>
         <name>ViewPropertyMap</name>
     </customPermissions>
-    <isSupplementLicense>true</isSupplementLicense>
+    <componentAccess>None</componentAccess>
+    <defaultTrialLicenseCount>10</defaultTrialLicenseCount>
+    <defaultTrialLengthInDays>30</defaultTrialLengthInDays>
     <label>DreamHouse Premium Access</label>
+    <userLicenseRestrictions>${internal}</userLicenseRestrictions>
 </PermissionSetLicenseDefinition>
