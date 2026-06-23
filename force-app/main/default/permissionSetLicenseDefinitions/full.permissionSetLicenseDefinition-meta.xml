@@ -17,8 +17,8 @@
         <name>ManageProperties</name>
     </customPermissions>
     <componentAccess>Namespace</componentAccess>
-    <defaultTrialLicenseCount>10</defaultTrialLicenseCount>
-    <defaultTrialLengthInDays>30</defaultTrialLengthInDays>
+    <defaultTrialLicenseCount>5</defaultTrialLicenseCount>
+    <defaultTrialLengthInDays>20</defaultTrialLengthInDays>
     <label>DreamHouse Full Access</label>
     <userLicenseRestrictions>${internal}</userLicenseRestrictions>
 </PermissionSetLicenseDefinition>
